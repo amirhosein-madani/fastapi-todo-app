@@ -5,11 +5,11 @@ from enum import Enum
 from passlib.context import CryptContext
 from sqlalchemy import (
     DateTime,
+    Uuid,
     Enum as SQLAlchemyEnum,
     Index,
     Integer,
     String,
-    UniqueConstraint,
     func,
 )
 from core.database import Base
