@@ -49,8 +49,6 @@ class UserModel(Base, PasswordMixin):
     __tablename__ = "users"
 
     __table_args__ = (
-        UniqueConstraint("email", name="uq_users_email"),
-        UniqueConstraint("phone", name="uq_users_phone"),
         Index("ix_users_status", "status"),
         Index("ix_users_created_at", "created_at"),
         Index(
@@ -60,17 +58,21 @@ class UserModel(Base, PasswordMixin):
         ),
     )
 
+    __mapper_args__ = {
+        "version_id_col": "version",
+    }
+
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
         autoincrement=True,
     )
 
-    uuid: Mapped[str] = mapped_column(
-        String(36),
+    uuid: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
         unique=True,
-        default=lambda: str(uuid.uuid4()),
         nullable=False,
+        default=uuid.uuid4,
     )
 
     first_name: Mapped[str] = mapped_column(
@@ -85,16 +87,22 @@ class UserModel(Base, PasswordMixin):
 
     email: Mapped[str] = mapped_column(
         String(255),
+        unique=True,
         nullable=False,
     )
 
     phone_number: Mapped[str] = mapped_column(
         String(20),
+        unique=True,
         nullable=False,
     )
 
     status: Mapped[UserStatus] = mapped_column(
-        SQLAlchemyEnum(UserStatus),
+        SQLAlchemyEnum(
+            UserStatus,
+            values_callable=lambda enum_class: [item.value for item in enum_class],
+            name="user_status",
+        ),
         default=UserStatus.ACTIVE,
         nullable=False,
     )
