@@ -24,13 +24,13 @@ def register():
     pass
 
 
-@router.get("/me")
-def get_current_user():
+@router.get("/refresh-token")
+def refresh_token():
     pass
 
 
-@router.post("/refresh-token", response_model=MeResponseSchema)
-def refresh_token(current_user: UserModel = Depends(get_authenticated_user)):
+@router.post("/me", response_model=MeResponseSchema)
+def get_current_user(current_user: UserModel = Depends(get_authenticated_user)):
     return {
         "user_id": current_user.id,
         "first_name": current_user.first_name,
