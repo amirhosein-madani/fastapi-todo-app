@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, field_validator, model_validator, EmailStr
+from models.accounts import UserStatus
 
 
 class LoginRequestSchema(BaseModel):
@@ -50,3 +51,10 @@ class ResponseBaseSchema(BaseModel):
 
 class LoginResponseSchema(ResponseBaseSchema):
     pass
+
+
+class MeResponseSchema(BaseModel):
+    user_id: int
+    first_name: str
+    phone_number: str = Field(..., pattern=r"^\d{11}$")
+    status: UserStatus

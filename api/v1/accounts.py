@@ -1,4 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from libs.auth.jwt_cookie_authentication import get_authenticated_user
+from schemas.accounts import MeResponseSchema
+from models.accounts import UserModel
 
 router = APIRouter(
     prefix="/accounts",
@@ -7,25 +10,30 @@ router = APIRouter(
 
 
 @router.post("/login")
-async def login():
+def login():
     pass
 
 
 @router.post("/logout")
-async def logout():
+def logout():
     pass
 
 
 @router.post("/register")
-async def register():
+def register():
     pass
 
 
 @router.get("/me")
-async def get_current_user():
+def get_current_user():
     pass
 
 
-@router.post("/refresh-token")
-async def refresh_token():
-    pass
+@router.post("/refresh-token", response_model=MeResponseSchema)
+def refresh_token(current_user: UserModel = Depends(get_authenticated_user)):
+    return {
+        "user_id": current_user.id,
+        "first_name": current_user.first_name,
+        "phone_number": current_user.phone_number,
+        "status": current_user.status,
+    }
