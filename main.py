@@ -1,5 +1,5 @@
 from fastapi import FastAPI, status
-from api.v1.routes import router as router_v1
+from api.v1.router import router
 
 app = FastAPI(
     title="User Management API",
@@ -13,4 +13,4 @@ def health_check():
     return {"status": "healthy", "message": "API is running"}
 
 
-app.include_router(router_v1)
+app.include_router(router)
