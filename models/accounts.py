@@ -1,4 +1,4 @@
-import uuid
+import uuid as uuid_lib
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 from enum import Enum
@@ -68,11 +68,11 @@ class UserModel(Base, PasswordMixin):
         autoincrement=True,
     )
 
-    uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[uuid_lib.UUID] = mapped_column(
         Uuid(as_uuid=True),
         unique=True,
         nullable=False,
-        default=uuid.uuid4,
+        default=uuid_lib.uuid4,
     )
 
     first_name: Mapped[str] = mapped_column(

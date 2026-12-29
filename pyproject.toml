@@ -9,6 +9,7 @@ dependencies = [
     "fastapi[standard]",
     "passlib[bcrypt]",
     "psycopg[binary]",
+    "pyjwt>=2.15.1",
     "sqlalchemy",
 ]
 

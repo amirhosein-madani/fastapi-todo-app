@@ -3,7 +3,7 @@ from models.accounts import UserStatus
 
 
 class LoginRequestSchema(BaseModel):
-    username: str
+    email: str
     password: str
 
 
