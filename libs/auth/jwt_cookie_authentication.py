@@ -14,13 +14,13 @@ JWT_ACCESS_TOKEN_EXPIRATION_MINUTES = settings.JWT_ACCESS_TOKEN_EXPIRATION_MINUT
 JWT_REFRESH_TOKEN_EXPIRATION_DAYS = settings.JWT_REFRESH_TOKEN_EXPIRATION_DAYS
 
 
-def generate_token(user_id: int, expires_delta: timedelta, token_type: str):
+def generate_token(user_uuid: int, expires_delta: timedelta, token_type: str):
 
     now = datetime.now(timezone.utc)
 
     payload = {
         "type": token_type,
-        "sub": str(user_id),
+        "sub": str(user_uuid),
         "iat": now,
         "exp": now + expires_delta,
     }
@@ -28,17 +28,17 @@ def generate_token(user_id: int, expires_delta: timedelta, token_type: str):
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def generate_access_token(user_id: int):
+def generate_access_token(user_uuid: int):
 
     return generate_token(
-        user_id, timedelta(minutes=JWT_ACCESS_TOKEN_EXPIRATION_MINUTES), "access"
+        user_uuid, timedelta(minutes=JWT_ACCESS_TOKEN_EXPIRATION_MINUTES), "access"
     )
 
 
-def generate_refresh_token(user_id: int):
+def generate_refresh_token(user_uuid: int):
 
     return generate_token(
-        user_id, timedelta(days=JWT_REFRESH_TOKEN_EXPIRATION_DAYS), "refresh"
+        user_uuid, timedelta(days=JWT_REFRESH_TOKEN_EXPIRATION_DAYS), "refresh"
     )
 
 
@@ -47,11 +47,11 @@ def decode_token(token: str, expected_type: str):
     try:
         decoded = jwt.decode(token, key=SECRET_KEY, algorithms=[ALGORITHM])
 
-        user_id = decoded.get("sub")
+        user_uuid = decoded.get("sub")
         token_type = decoded.get("type")
 
         # is use_id inside or not
-        if not user_id:
+        if not user_uuid:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token payload"
             )
@@ -62,7 +62,7 @@ def decode_token(token: str, expected_type: str):
                 status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type"
             )
 
-        return user_id
+        return user_uuid
 
     # is expired or not
     except jwt.ExpiredSignatureError:
@@ -81,11 +81,11 @@ def get_authenticated_user(request: Request, db: Session = Depends(get_db)):
 
     try:
 
-        user_id = decode_token(access_token, expected_type="access")
+        user_uuid = decode_token(access_token, expected_type="access")
 
-        user_id = int(user_id)
+        user_uuid = int(user_uuid)
 
-        user = db.query(UserModel).filter_by(id=user_id).first()
+        user = db.query(UserModel).filter_by(uuid=user_uuid).first()
 
         if not user:
             raise HTTPException(
